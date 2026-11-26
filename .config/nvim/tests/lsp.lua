@@ -1,4 +1,5 @@
 vim.opt.rtp:prepend(vim.fn.getcwd())
+vim.opt.rtp:append(vim.fn.stdpath("data") .. "/site/pack/core/opt/nvim-lspconfig")
 vim.opt.swapfile = false
 package.preload["config.plugins"] = function() end
 require("config.options")
@@ -10,8 +11,11 @@ vim.lsp.enable = enable
 
 local markers = vim.lsp.config.lua_ls.root_markers
 assert(type(markers[1]) == "table", "Lua root markers should give .luarc files equal priority")
-assert(markers[1][1] == ".luarc.json" and markers[1][2] == ".luarc.jsonc")
-assert(markers[2] == ".git", "Git should remain the fallback Lua root marker")
+assert(vim.tbl_contains(markers[1], ".luarc.json") and vim.tbl_contains(markers[1], ".luarc.jsonc"))
+assert(vim.tbl_contains(markers[1], ".emmyrc.json"), "nvim-lspconfig Lua defaults should be preserved")
+assert(markers[#markers][1] == ".git", "Git should remain the fallback Lua root marker")
+assert(vim.lsp.config.gopls.filetypes and vim.tbl_contains(vim.lsp.config.gopls.filetypes, "gotmpl"),
+  "gopls filetypes should come from nvim-lspconfig")
 
 local base = "/tmp/nvim-lsp-root-test-" .. vim.uv.os_getpid()
 local parent = base .. "/parent"

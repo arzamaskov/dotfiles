@@ -3,9 +3,12 @@ vim.opt.swapfile = false
 require("config.options")
 
 package.preload["config.plugins"] = function() end
-local grep_calls = {}
+local grep_calls, path_calls = {}, 0
 package.preload["fzf-lua"] = function()
-  return setmetatable({ grep = function(opts) table.insert(grep_calls, opts) end }, { __index = function()
+  return setmetatable({
+    grep = function(opts) table.insert(grep_calls, opts) end,
+    complete_path = function() path_calls = path_calls + 1 end,
+  }, { __index = function()
     return function() end
   end })
 end
@@ -74,6 +77,10 @@ vim.fn.input = function() error("grep mapping should use fzf-lua's prompt") end
 grep_mapping.callback()
 vim.fn.input = input
 assert(#grep_calls == 1 and grep_calls[1].input_prompt == "Grep > ", "grep mapping should delegate its prompt to fzf-lua")
+
+local path_completion = mapping("i", "<C-X><C-P>")
+path_completion.callback()
+assert(path_calls == 1, "insert path mapping should call fzf-lua.complete_path")
 
 print("PASS: line diagnostics and normal/visual code action mappings, and rename mapping")
 vim.cmd("qa!")

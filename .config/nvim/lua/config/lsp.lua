@@ -7,12 +7,6 @@ vim.diagnostic.config({
 })
 
 vim.lsp.config("lua_ls", {
-  cmd = { "lua-language-server" },
-  filetypes = { "lua" },
-  root_markers = {
-    { ".luarc.json", ".luarc.jsonc" },
-    ".git",
-  },
   settings = {},
   before_init = function(_, config)
     local root = config.root_dir and vim.uv.fs_realpath(config.root_dir)
@@ -46,28 +40,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     })
 
     if client:supports_method("textDocument/completion") then
-      local provider = client.server_capabilities.completionProvider
-      if provider then
-        provider.triggerCharacters = provider.triggerCharacters or {}
-        local chars = {}
-        local seen = {}
-        for _, char in ipairs(provider.triggerCharacters) do
-          if not seen[char] then
-            seen[char] = true
-            table.insert(chars, char)
-          end
-        end
-        for char in ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_"):gmatch(".") do
-          if not seen[char] then
-            seen[char] = true
-            table.insert(chars, char)
-          end
-        end
-        provider.triggerCharacters = chars
-      end
-
       vim.lsp.completion.enable(true, client.id, args.buf, {
-        autotrigger = true,
+        autotrigger = false,
       })
     end
 
@@ -85,20 +59,32 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 vim.lsp.config("gopls", {
-  cmd = { "gopls" },
-  filetypes = { "go", "gomod", "gowork", "gotmpl" },
   settings = {
     gopls = {
       templateExtensions = { "tmpl", "gotmpl" },
       usePlaceholders = true,
     },
   },
-  root_markers = {
-    "go.work",
-    "go.mod",
-    ".git",
-  },
 })
 
-vim.lsp.enable("gopls")
-vim.lsp.enable("lua_ls")
+local vue_language_server_path = vim.fn.stdpath("data")
+  .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
+local vue_typescript_plugin = {
+  name = "@vue/typescript-plugin",
+  location = vue_language_server_path,
+  languages = { "vue" },
+  configNamespace = "typescript",
+}
+local vtsls_filetypes = vim.deepcopy(vim.lsp.config.vtsls.filetypes)
+table.insert(vtsls_filetypes, "vue")
+
+vim.lsp.config("vtsls", {
+  filetypes = vtsls_filetypes,
+  settings = {
+    vtsls = {
+      tsserver = {
+        globalPlugins = { vue_typescript_plugin },
+      },
+    },
+  },
+})

@@ -1,8 +1,17 @@
 require("config.plugins")
 
 local group = vim.api.nvim_create_augroup("config_treesitter", { clear = true })
-local managed = { go = true, gotmpl = true, php = true }
-local languages = { "lua", "go", "gotmpl", "html", "php" }
+local managed = {
+  go = true,
+  gotmpl = true,
+  php = true,
+  vue = true,
+  svelte = true,
+  javascript = true,
+  typescript = true,
+  css = true,
+}
+local languages = { "lua", "go", "gotmpl", "html", "php", "vue", "svelte", "javascript", "typescript", "css" }
 local installing = {}
 local notified = {}
 local checking_installation = true
@@ -50,7 +59,7 @@ local function refresh_injections()
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(buf) and vim.api.nvim_buf_is_loaded(buf) then
       local ft = vim.bo[buf].filetype
-      if ft == "gotmpl" or ft == "php" then
+      if ft == "gotmpl" or ft == "php" or ft == "vue" or ft == "svelte" then
         local ok, parser = pcall(vim.treesitter.get_parser, buf)
         if ok and parser then
           local invalidated = pcall(parser.invalidate, parser, true)
@@ -65,7 +74,7 @@ end
 
 vim.api.nvim_create_autocmd("FileType", {
   group = group,
-  pattern = { "go", "gotmpl", "php" },
+  pattern = { "go", "gotmpl", "php", "vue", "svelte", "javascript", "typescript", "css" },
   callback = function(args)
     start(args.buf)
   end,
@@ -107,7 +116,8 @@ local function install_language(ts, language)
       collectgarbage("collect")
       pcall(vim.treesitter.language.add, language)
       retry_buffers(language)
-      if language == "html" then
+      if language == "html" or language == "vue" or language == "svelte" or language == "javascript"
+          or language == "typescript" or language == "css" then
         refresh_injections()
       end
     end)

@@ -1,6 +1,7 @@
 require("config.autocmds")
 require("config.colors")
 require("config.options")
+require("config.completion").setup()
 require("config.emmet")
 require("config.plugins")
 require("config.keymaps")

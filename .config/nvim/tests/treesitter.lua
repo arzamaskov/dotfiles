@@ -66,11 +66,14 @@ local go = new_buffer("go")
 assert(started[1] == go, "available Go parser should start before unrelated installs settle")
 local php = new_buffer("php")
 local gotmpl = new_buffer("gotmpl")
+local svelte = new_buffer("svelte")
 local closed_php = new_buffer("php")
 local closed_start_count = vim.tbl_count(vim.tbl_filter(function(buf) return buf == closed_php end, started))
 vim.api.nvim_buf_delete(closed_php, { force = true })
 drain()
-assert(installs.html and installs.php and installs.gotmpl and installs.lua, "missing languages should install independently")
+assert(installs.html and installs.php and installs.gotmpl and installs.lua
+  and installs.vue and installs.svelte and installs.javascript and installs.typescript and installs.css,
+  "missing languages should install independently")
 local php_starts = vim.tbl_count(vim.tbl_filter(function(buf) return buf == php end, started))
 local lua = new_buffer("lua")
 
@@ -95,6 +98,24 @@ assert(#started > starts_before_go and started[#started] == second_go,
 available.html = true
 installs.html(nil, true)
 drain()
+available.vue = true
+local vue = new_buffer("vue")
+installs.vue(nil, true)
+drain()
+assert(vim.tbl_contains(started, vue), "Vue parser should start for Vue buffers")
+local later_vue = new_buffer("vue")
+assert(vim.tbl_contains(started, later_vue), "Vue parser should start for files opened after installation")
+available.svelte = true
+installs.svelte(nil, true)
+drain()
+assert(vim.tbl_contains(started, svelte), "Svelte parser should start after installation")
+local later_svelte = new_buffer("svelte")
+assert(vim.tbl_contains(started, later_svelte), "Svelte parser should start for files opened after installation")
+for _, language in ipairs({ "javascript", "typescript", "css" }) do
+  available[language] = true
+  installs[language](nil, true)
+  drain()
+end
 assert(updates == 0, "startup should never update parsers")
 assert(not vim.api.nvim_buf_is_valid(closed_php), "closed buffer should remain safely skipped")
 assert(vim.tbl_count(vim.tbl_filter(function(buf) return buf == closed_php end, started)) == closed_start_count,

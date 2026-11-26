@@ -2,7 +2,7 @@ vim.opt.rtp:prepend(vim.fn.getcwd())
 vim.opt.swapfile = false
 require("config.options")
 vim.g.user_emmet_install_global = 0
-vim.g.user_emmet_settings = { gotmpl = { extends = "html" } }
+vim.g.user_emmet_settings = { gotmpl = { extends = "html" }, svelte = { extends = "html" } }
 vim.cmd.packadd("emmet-vim")
 vim.cmd.runtime("plugin/emmet.vim")
 vim.cmd.packadd("nvim-treesitter")
@@ -64,6 +64,13 @@ step("A<Tab><Esc>", function()
 end)
 
 step(nil, function()
+  reset("svelte")
+end)
+step("idiv<Tab><Esc>", function()
+  equal(vim.api.nvim_get_current_line(), "<div></div>", "Svelte Emmet expansion")
+end)
+
+step(nil, function()
   reset("html", { "  " })
 end)
 step("A<Tab><Esc>", function()
@@ -74,7 +81,7 @@ local index = 0
 local function run_next()
   index = index + 1
   if not steps[index] then
-    print("PASS: Emmet Tab expansion for HTML, CSS, and Go templates")
+    print("PASS: Emmet Tab expansion for HTML, CSS, Go templates, and Svelte")
     vim.cmd("qa!")
     return
   end

@@ -5,7 +5,7 @@ local snippets_by_filetype = {
   lua = require("snippets.lua"),
 }
 
-local emmet_filetypes = { html = true, css = true, gotmpl = true }
+local emmet_filetypes = { html = true, css = true, gotmpl = true, svelte = true }
 
 local function snippet_at_cursor()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))

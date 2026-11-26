@@ -17,6 +17,10 @@ local function setup_keymaps()
   map("i", "<C-х>", "<Esc>")
   map("i", "<C-г>", "<C-u>")
   map("i", "<C-ц>", "<C-w>")
+  map("i", "<C-x><C-p>", fzf.complete_path, {
+    silent = true,
+    desc = "Fuzzy complete path",
+  })
   map("i", "<CR>", handlers.accept_completion_or_newline, {
     expr = true,
     desc = "Accept completion or newline",
